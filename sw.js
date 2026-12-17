@@ -1,5 +1,5 @@
 "use strict";
-const CACHE = "ahorro-diario-v1";
+const CACHE = "ahorro-diario-v2";
 const ARCHIVOS = ["./", "index.html", "styles.css", "app.js", "manifest.webmanifest", "icon.svg"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));

@@ -27,4 +27,5 @@ input{flex:1;min-width:0;padding:12px;border-radius:12px;border:1px solid #2a2a3
 .item .fecha{color:#b8b2a0;font-size:14px}
 .item .monto{font-weight:700}
 .borrar{background:none;border:0;color:#e06c5a;font-size:20px;padding:4px 8px;cursor:pointer}
+#grafico svg{width:100%;height:auto;display:block}
 footer{text-align:center;color:#8a8574;font-size:13px;line-height:1.5}

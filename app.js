@@ -14,6 +14,56 @@ function dinero(n) { return "$" + n.toFixed(2); }
 
 let registros = cargar();
 
+function renderGrafico() {
+  const cont = document.getElementById("grafico");
+  if (!registros.length) {
+    cont.innerHTML = '<p class="muted">Guarda tu primer depósito y aquí verás cómo crece 📈</p>';
+    return;
+  }
+  const porDia = {};
+  for (const r of registros) porDia[r.fecha] = (porDia[r.fecha] || 0) + r.monto;
+  const fechas = Object.keys(porDia).sort();
+  const inicio = new Date(fechas[0] + "T12:00:00");
+  const hoy = new Date(hoyISO() + "T12:00:00");
+  const puntos = [];
+  let acumulado = 0;
+  for (let d = new Date(inicio); d <= hoy; d.setDate(d.getDate() + 1)) {
+    const iso = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    acumulado += porDia[iso] || 0;
+    puntos.push({ fecha: new Date(d), total: acumulado });
+  }
+  if (puntos.length < 2) {
+    cont.innerHTML = '<p class="muted">Guarda tu primer depósito y aquí verás cómo crece 📈</p>';
+    return;
+  }
+  const W = 460, H = 220, padL = 52, padR = 14, padT = 16, padB = 34;
+  const maxY = Math.max(...puntos.map(p => p.total)) * 1.1 || 1;
+  const x = i => padL + (W - padL - padR) * i / (puntos.length - 1);
+  const y = v => H - padB - (H - padT - padB) * v / maxY;
+  const linea = puntos.map((p, i) => (i ? "L" : "M") + x(i).toFixed(1) + " " + y(p.total).toFixed(1)).join(" ");
+  const area = linea + " L" + x(puntos.length - 1).toFixed(1) + " " + (H - padB) + " L" + padL + " " + (H - padB) + " Z";
+  const fmtFecha = d => d.toLocaleDateString("es", { day: "numeric", month: "short" });
+  let ejes = "";
+  for (let i = 0; i <= 4; i++) {
+    const v = maxY * i / 4, yy = y(v);
+    ejes += '<line x1="' + padL + '" y1="' + yy + '" x2="' + (W - padR) + '" y2="' + yy + '" stroke="#2a2a35" stroke-width="1"/>' +
+      '<text x="' + (padL - 6) + '" y="' + (yy + 4) + '" fill="#b8b2a0" font-size="11" text-anchor="end">$' + Math.round(v) + "</text>";
+  }
+  const idxFechas = [...new Set([0, Math.floor((puntos.length - 1) / 2), puntos.length - 1])];
+  for (const i of idxFechas) {
+    ejes += '<text x="' + x(i) + '" y="' + (H - 12) + '" fill="#b8b2a0" font-size="11" text-anchor="middle">' + fmtFecha(puntos[i].fecha) + "</text>";
+  }
+  const ultimo = puntos[puntos.length - 1];
+  cont.innerHTML =
+    '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Gráfico de ahorro acumulado">' +
+    ejes +
+    '<path d="' + area + '" fill="#e8c15a" opacity="0.15"/>' +
+    '<path d="' + linea + '" fill="none" stroke="#e8c15a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>' +
+    '<circle cx="' + x(puntos.length - 1) + '" cy="' + y(ultimo.total) + '" r="5" fill="#e8c15a"/>' +
+    '<text x="' + (x(puntos.length - 1) - 4) + '" y="' + (y(ultimo.total) - 10) + '" fill="#e8c15a" font-size="13" font-weight="700" text-anchor="end">' + dinero(ultimo.total) + "</text>" +
+    "</svg>";
+}
+
 function render() {
   const hoy = hoyISO();
   const dia = new Date().getDate();
@@ -31,6 +81,8 @@ function render() {
   const btn = document.getElementById("btnHoy");
   btn.textContent = yaHoy ? "✓ Depósito de hoy listo" : "Guardar " + dinero(dia) + " de hoy";
   btn.disabled = yaHoy;
+
+  renderGrafico();
 
   const cont = document.getElementById("historial");
   if (!registros.length) {
