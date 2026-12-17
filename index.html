@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ahorro Diario">
+<title>Ahorro Diario</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="app">
+  <header>
+    <div class="coins" aria-hidden="true">🪙</div>
+    <h1>Ahorro Diario</h1>
+    <p class="sub">Cada día guardas el número del día en dólares.<br>Día 1 = $1 · Día 2 = $2 · y así.</p>
+  </header>
+
+  <section class="card total-card">
+    <span class="label">Total acumulado</span>
+    <strong id="totalAcumulado">$0.00</strong>
+    <span class="label small">Este mes: <b id="totalMes">$0.00</b></span>
+  </section>
+
+  <section class="card">
+    <h2 id="hoyTitulo">Hoy</h2>
+    <p id="hoyTexto" class="muted"></p>
+    <button id="btnHoy" class="btn gold" type="button"></button>
+    <div class="extra">
+      <label for="extraInput">Agregar extra hoy ($)</label>
+      <div class="row">
+        <input id="extraInput" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00">
+        <button id="btnExtra" class="btn outline" type="button">Agregar</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Historial</h2>
+    <div id="historial"><p class="muted">Todavía no hay depósitos. Empieza hoy 💪</p></div>
+  </section>
+
+  <footer>Sin interés: el total es solo lo que depositas. Tus datos se guardan en este teléfono.</footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
